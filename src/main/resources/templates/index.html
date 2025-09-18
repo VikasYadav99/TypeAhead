@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Typeahead App</title>
+    <meta charset="UTF-8" />
+    <style>
+        body {
+            background-color: #121212;
+            color: #e0e0e0;
+            font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 2rem;
+        }
+
+        h1 {
+            color: #03dac6;
+        }
+
+        input[type="text"] {
+            background-color: #1e1e1e;
+            color: #fff;
+            border: 1px solid #333;
+            border-radius: 5px;
+            padding: 0.6rem 1rem;
+            width: 300px;
+            font-size: 1rem;
+            outline: none;
+        }
+
+        button {
+            background-color: #03dac6;
+            color: #121212;
+            border: none;
+            padding: 0.6rem 1.2rem;
+            border-radius: 5px;
+            font-size: 1rem;
+            margin-top: 0.5rem;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+        }
+
+        button:hover {
+            background-color: #00bfa5;
+        }
+
+        ul {
+            list-style: none;
+            padding: 0;
+            margin-top: 1rem;
+            width: 300px;
+        }
+
+        li {
+            background-color: #1e1e1e;
+            margin-bottom: 0.5rem;
+            padding: 0.6rem 1rem;
+            border-left: 4px solid #03dac6;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: background-color 0.2s ease;
+        }
+
+        li:hover {
+            background-color: #2a2a2a;
+        }
+
+        .container {
+            max-width: 500px;
+            width: 100%;
+        }
+    </style>
+
+    <script>
+        async function getSuggestions() {
+            const prefix = document.getElementById("query").value;
+            const res = await fetch(`/getSuggestions?prefix=${prefix}`);
+            const data = await res.json();
+            const suggestions = data.suggestions || [];
+
+            const ul = document.getElementById("suggestions");
+            ul.innerHTML = "";
+
+            suggestions.forEach(item => {
+                const li = document.createElement("li");
+                li.innerText = item;
+
+                // 🔥 Autofill the search box when clicked
+                li.addEventListener("click", () => {
+                    document.getElementById("query").value = item;
+                    ul.innerHTML = ""; // hide suggestions after selection
+                });
+
+                ul.appendChild(li);
+            });
+        }
+
+        async function logSearch() {
+            const query = document.getElementById("query").value;
+            const formData = new FormData();
+            formData.append("searchQuery", query);
+
+            const res = await fetch("/logSearch", {
+                method: "POST",
+                body: formData
+            });
+
+            const data = await res.json();
+            alert(data.sucess ? "Logged successfully!" : "Log failed.");
+        }
+    </script>
+</head>
+<body>
+<div class="container">
+    <h1>🔍 Typeahead Search</h1>
+    <input type="text" id="query" placeholder="Start typing..." oninput="getSuggestions()" />
+    <button onclick="logSearch()">Log Search</button>
+    <ul id="suggestions"></ul>
+</div>
+</body>
+</html>
